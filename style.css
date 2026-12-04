@@ -62,20 +62,20 @@ h1 span{color:#ffabc4;font-style:italic}
 .modal-panel{position:relative;width:min(580px,100%);max-height:min(88svh,780px);overflow:auto;border:1px solid #e9b5ce4d;border-radius:22px;background:radial-gradient(ellipse at top,#342039,#120d1c 65%);padding:2rem 1.5rem;text-align:center;box-shadow:0 24px 100px #0009}
 .modal-close{position:absolute;right:1rem;top:.6rem;border:0;background:none;color:#f7dce8;font-size:1.8rem;cursor:pointer;z-index:3}
 .letter-panel{width:min(620px,100%);padding-top:2.6rem}
-.envelope{position:relative;min-height:360px;max-width:440px;margin:1rem auto 1.3rem;border-radius:12px;background:linear-gradient(145deg,#9b5d7c,#5d345f);box-shadow:0 15px 45px #0005;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:1rem}
+.envelope{position:relative;min-height:410px;max-width:440px;margin:1rem auto 1.3rem;border-radius:12px;background:linear-gradient(145deg,#9b5d7c,#5d345f);box-shadow:0 15px 45px #0005;overflow:visible;display:flex;align-items:center;justify-content:center;padding:1rem;perspective:900px}
 .envelope:before,.envelope:after{content:"";position:absolute;bottom:0;width:0;height:0;border-style:solid;z-index:2}
 .envelope:before{left:0;border-width:180px 220px 0 0;border-color:transparent #bd7d9c transparent transparent}
 .envelope:after{right:0;border-width:180px 0 0 220px;border-color:transparent transparent transparent #a96c8d}
 .envelope-flap{position:absolute;inset:0 0 auto;height:55%;background:#d39ab2;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:3}
 .envelope-seal{position:absolute;z-index:4;top:43%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#f4d49b;color:#7e4868}
-.letter-paper{position:relative;z-index:1;background:#f8e9df;color:#5a3b4c;border-radius:4px;padding:1.2rem 1.3rem;text-align:left;width:92%;font-family:"Cormorant Garamond",Georgia,serif;transition:transform .8s;transform:translateY(45px);box-shadow:0 4px 20px #3d1b36aa}
+.letter-paper{position:relative;z-index:1;background:linear-gradient(145deg,#fff7ed,#f3dfd8);color:#5a3b4c;border-radius:5px;padding:1.35rem 1.45rem;text-align:left;width:92%;font-family:"Cormorant Garamond",Georgia,serif;transition:transform 1s cubic-bezier(.2,.8,.2,1),box-shadow 1s;transform:translateY(112px);box-shadow:0 4px 20px #3d1b36aa}
 .letter-paper .eyebrow{color:#9c6b83;font-family:Manrope,sans-serif;font-size:.5rem}
 .letter-paper h3{font-size:2rem;color:#814d6c;margin:.3rem 0}
 .letter-paper p:not(.eyebrow){font-size:1.08rem;line-height:1.35;margin:.55rem 0}
 .letter-sign{text-align:right;font-style:italic;color:#a65d82}
 .envelope.opened .envelope-flap{transform:rotateX(180deg);z-index:0}
 .envelope.opened .envelope-seal{opacity:0}
-.envelope.opened .letter-paper{transform:translateY(-8px);z-index:4}
+.envelope.opened .letter-paper{transform:translateY(-82px) scale(1.015);z-index:5;box-shadow:0 18px 48px #08030b99}
 .open-envelope{display:inline-block}
 .memory-panel{width:min(650px,100%)}
 .memory-panel h3{font-size:2.5rem;margin:.1rem 0}
@@ -91,3 +91,17 @@ h1 span{color:#ffabc4;font-style:italic}
 @media(max-width:600px){.controls{gap:.4rem;bottom:1.45rem}.controls button{padding:.68rem .78rem;font-size:.59rem}.explore-hint{bottom:.25rem}.feature-grid{grid-template-columns:1fr;max-width:380px}.feature-card{min-height:112px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-heading{align-items:flex-start;flex-direction:column;gap:.2rem}.love-note{padding:2.4rem 1.2rem 3.2rem}.eyebrow{font-size:.5rem;letter-spacing:.25em}.envelope{min-height:390px;padding:.5rem}.envelope:before{border-width:195px 50vw 0 0}.envelope:after{border-width:195px 0 0 50vw}.letter-paper{padding:1rem}.letter-paper p:not(.eyebrow){font-size:1rem}}
 @media(max-height:650px){.intro{padding-top:1.25rem}h1{font-size:clamp(2.7rem,7vh,4.3rem)}.subtitle{margin-top:.45rem}.bottom-note{bottom:3.8rem}}
 @media(prefers-reduced-motion:reduce){.intro{animation:none}*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Letter and heart reveal refinements */
+.envelope:before,.envelope:after{pointer-events:none}
+.envelope.opened .envelope-seal{transform:translate(-50%,-50%) scale(.4) rotate(25deg);transition:opacity .25s,transform .35s}
+.letter-paper p:not(.eyebrow){color:#68465a}
+.letter-paper .letter-sign{font-weight:600}
+.heart-panel{width:min(520px,100%);padding:2.5rem 1.6rem}
+.heart-panel h3{font-size:2.5rem;margin:.2rem 0 .6rem}
+.heart-message{max-width:390px;margin:0 auto;color:#ead4e1;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.35rem;line-height:1.5}
+.heart-sign{color:#ffb4ce;font-size:.8rem;letter-spacing:.08em;margin-top:1.2rem}
+.heart-opening{height:145px;display:grid;place-items:center}
+.heart-opening span{display:block;color:#ff8fb6;font-size:5.4rem;line-height:1;text-shadow:0 0 18px #ff79aa,0 0 55px #ff4f9a88;animation:heartReveal 1.35s cubic-bezier(.18,.8,.25,1) both}
+@keyframes heartReveal{0%{opacity:0;transform:scale(.12) rotate(-25deg)}55%{opacity:1;transform:scale(1.22) rotate(8deg)}75%{transform:scale(.92) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
+@media(max-width:600px){.envelope{min-height:440px}.letter-paper{padding:1rem 1.05rem}.envelope.opened .letter-paper{transform:translateY(-92px) scale(1.01)}.heart-message{font-size:1.22rem}}
