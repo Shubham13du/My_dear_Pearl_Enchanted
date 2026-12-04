@@ -11,12 +11,13 @@
   function rose(cx,cy,r,p){for(let layer=0;layer<4;layer++){const count=[5,7,9,11][layer],ring=r*[.08,.24,.43,.62][layer],len=r*[.48,.58,.68,.7][layer],width=r*[.27,.235,.205,.18][layer];for(let i=0;i<count;i++){const a=TAU*i/count+layer*.31,px=cx+Math.cos(a)*ring,py=cy+Math.sin(a)*ring*.72;petal(px,py,a,len,width,p[(i+layer)%p.length],layer===3?100:82);}}for(let i=0;i<145;i++){const a=i*.19,rr=r*(.025+i/145*.24);add(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8,p[i%p.length],rand(1.1,1.8));}}
   function orchid(cx,cy,r,p){const a=[-Math.PI/2,-.12,Math.PI*.2,Math.PI*.8,Math.PI*1.12],l=[1,.94,.82,.82,.94];a.forEach((v,i)=>petal(cx,cy,v,r*l[i],r*.34,p[i%p.length],135));petal(cx,cy,Math.PI/2,r*.62,r*.36,"#f6a4ca",130);petal(cx,cy,Math.PI/2,r*.42,r*.19,"#ffe5ae",75);dotCenter(cx,cy,r*.13,["#fff0bd","#b65a86","#f9c4d5"],65);}
   function lily(cx,cy,r,p){for(let i=0;i<6;i++){const a=-Math.PI/2+i*TAU/6;petal(cx,cy,a,r*1.12,r*.23,p[i%p.length],155);line(cx+Math.cos(a)*r*.2,cy+Math.sin(a)*r*.2,cx+Math.cos(a)*r*.88,cy+Math.sin(a)*r*.88,9,"#fff0c9",.8,1);}dotCenter(cx,cy,r*.18,["#f7d77e","#fff0b5","#d98b6a"],85);}
+  let currentPalette=0;
   function buildBouquet(){particles=[];const s=Math.min(w/440,h/610,1.25),cx=w/2,base=h*.78,width=Math.min(w*.9,590)*Math.min(1.12,s*1.12),r=Math.min(70*s,h*.105);const blooms=[
-    {x:cx-width*.31,y:base-r*2.35,r:r*.91,t:"rose",p:["#f46f9c","#ff9fba","#d94d7e","#ffc0d0"]},
-    {x:cx,y:base-r*3.03,r:r*1.08,t:"lily",p:["#fff0d1","#f8d5e5","#f4a8c4","#fff8e9"]},
-    {x:cx+width*.31,y:base-r*2.35,r:r*.96,t:"orchid",p:["#c89be9","#e5b9f2","#a97bd1","#f5d0ef","#d7a7eb"]},
-    {x:cx-width*.16,y:base-r*1.35,r:r*.76,t:"orchid",p:["#ffb1c8","#f58cae","#ffd1dc","#e779a0","#ffc2d2"]},
-    {x:cx+width*.17,y:base-r*1.34,r:r*.79,t:"rose",p:["#e96891","#ff9eb7","#c94875","#ffc0d0"]}
+    {x:cx-width*.31,y:base-r*2.35,r:r*.91,t:"rose",p:songs[currentSong].colors[0]},
+    {x:cx,y:base-r*3.03,r:r*1.08,t:"lily",p:songs[currentSong].colors[2]},
+    {x:cx+width*.31,y:base-r*2.35,r:r*.96,t:"orchid",p:songs[currentSong].colors[1]},
+    {x:cx-width*.16,y:base-r*1.35,r:r*.76,t:"orchid",p:songs[currentSong].colors[1]},
+    {x:cx+width*.17,y:base-r*1.34,r:r*.79,t:"rose",p:songs[currentSong].colors[0]}
   ];const greens=["#76b88b","#9acb9a","#4f956d","#b1ce91"];blooms.forEach((b,i)=>line(b.x,b.y+b.r*.48,cx+(i-2)*width*.075,base+r*1.55,85,greens[i%4],1.6,2));for(let i=0;i<11;i++){const side=i%2?1:-1,t=.2+Math.floor(i/2)*.075,x=cx+side*width*(.1+t*.36),y=base-r*1.25+t*r*2.25,a=side*.55,len=r*rand(.4,.68);for(let j=0;j<42;j++){const q=Math.random(),v=rand(-1,1)*Math.sin(Math.PI*q)*len*.2;add(x+Math.cos(a)*len*q-Math.sin(a)*v,y-Math.sin(a)*len*q+Math.cos(a)*v,greens[i%4],rand(1,1.8));}}blooms.forEach(b=>b.t==="rose"?rose(b.x,b.y,b.r,b.p):b.t==="orchid"?orchid(b.x,b.y,b.r,b.p):lily(b.x,b.y,b.r,b.p));const ky=base+r*.48;dotCenter(cx,ky,r*.22,["#f3a5c0","#e9a0bb","#ffd2df"],130);line(cx-r*.12,ky,cx-width*.25,base+r*1.4,115,"#d982a6",1.6,2);line(cx+r*.12,ky,cx+width*.26,base+r*1.35,115,"#e6a0bb",1.6,2);if(particles.length>3500){const step=particles.length/3500;particles=Array.from({length:3500},(_,i)=>particles[Math.floor(i*step)]);}}
   function seedAtmosphere(){fireflies=Array.from({length:reduced?0:24},()=>({x:rand(0,w),y:rand(0,h),r:rand(1,2.4),speed:rand(.12,.42),phase:rand(0,TAU),drift:rand(-.25,.25)}));falling=Array.from({length:reduced?0:13},()=>({x:rand(0,w),y:rand(-h,h),r:rand(3,6),speed:rand(.25,.7),sway:rand(.5,1.6),phase:rand(0,TAU),rot:rand(0,TAU)}));}
   function restart(){cancelAnimationFrame(raf);buildBouquet();seedAtmosphere();start=last=performance.now();raf=requestAnimationFrame(draw);}
@@ -30,13 +31,30 @@
   function resize(){dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);restart();}
   function burstAt(x,y,heart=false){const count=heart?110:44;for(let i=0;i<count;i++){let vx,vy;if(heart){const t=i/count*TAU;vx=16*Math.pow(Math.sin(t),3);vy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));vx*=.12;vy*=.12;}else{const a=Math.random()*TAU,s=rand(.4,2.8);vx=Math.cos(a)*s;vy=Math.sin(a)*s;}bursts.push({x,y,vx,vy,r:rand(1,2.8),life:rand(550,950),color:heart?"#ff9fbe":(Math.random()>.5?"#ffe5a6":"#f6a6ce")});}}
   canvas.addEventListener("pointerdown",e=>{const r=canvas.getBoundingClientRect();burstAt(e.clientX-r.left,e.clientY-r.top,false);});
-  let ytPlayer=null,ytReady=false,musicWanted=false,ytApiLoading=false;
-  function setMusicButton(playing){musicOn=playing;musicToggle.setAttribute("aria-pressed",String(playing));musicToggle.querySelector(".music-label").textContent=playing?"Pause Love Me Like You Do":"Play Love Me Like You Do";}
+  const songs=[
+    {title:"Love Me Like You Do",artist:"Ellie Goulding",id:"725WlG1idPc",theme:"midnight",caption:"Midnight Roses · Deep pink roses & starlight",colors:[["#f46f9c","#ff9fba","#d94d7e","#ffc0d0"],["#c89be9","#e5b9f2","#a97bd1","#f5d0ef"],["#fff0d1","#f8d5e5","#f4a8c4","#fff8e9"]]},
+    {title:"Fakira",artist:"Sanam Puri & Neeti Mohan",id:"tbrcMC1k1i8",theme:"lavender",caption:"Lavender Dreams · Violet orchids & lilac glow",colors:[["#b78be8","#d8b5ff","#9064c4","#f0d7ff"],["#a77be0","#d0a9fa","#8055bd","#f4d9ff"],["#f1d9ff","#d8c2ff","#c49ce9","#fff0ff"]]},
+    {title:"Hawayein",artist:"Arijit Singh & Pritam",id:"2F0JkZoMeYE",theme:"moonlight",caption:"Moonlight · Silver lilies & floating blue light",colors:[["#86b8ee","#b5d9ff","#5d88c9","#d9efff"],["#91c8e8","#c1e9fa","#6da8d1","#e3f7ff"],["#e8f4ff","#c8ddf8","#a8c6e8","#ffffff"]]},
+    {title:"Heeriye",artist:"Jasleen Royal & Arijit Singh",id:"RLzC55ai0eo",theme:"golden",caption:"Golden Garden · Peach petals & warm sunset",colors:[["#f6a36d","#ffd0a3","#df795e","#ffe0bc"],["#f3b57c","#ffdbad","#dc9368","#fff0cf"],["#ffe3a7","#f8c98e","#e9a66e","#fff4d9"]]},
+    {title:"Until I Found You",artist:"Stephen Sanchez",id:"GxldQ9eX2wo",theme:"vintage",caption:"Vintage Rose Garden · Cream blooms & soft rose glow",colors:[["#d88a91","#f0b9b5","#a95768","#f6d4c9"],["#d8a1b4","#f1c8d2","#ad718d","#fae1e5"],["#f4e5cf","#e6c8ad","#c99582","#fff3e2"]]}
+  ];
+  let currentSong=0,ytPlayer=null,ytReady=false,musicWanted=false,ytApiLoading=false;
+  function setMusicButton(playing){musicOn=playing;musicToggle.setAttribute("aria-pressed",String(playing));musicToggle.querySelector(".music-label").textContent=playing?"Pause music":"Play soft music";}
+  function updateSong(index){
+    currentSong=(index+songs.length)%songs.length;const song=songs[currentSong];
+    document.getElementById("songTitle").textContent=song.title;document.getElementById("songArtist").textContent=song.artist+" · Official YouTube";
+    document.getElementById("themeCaption").textContent=song.caption;
+    document.getElementById("officialSongLink").href="https://www.youtube.com/watch?v="+song.id;
+    document.querySelectorAll("#songDots button").forEach((b,i)=>{b.classList.toggle("active",i===currentSong);b.setAttribute("aria-pressed",String(i===currentSong));});
+    document.body.dataset.theme=song.theme;
+    if(ytPlayer&&ytReady){if(musicWanted)ytPlayer.loadVideoById(song.id);else ytPlayer.cueVideoById(song.id);}
+    restart();
+  }
   function loadYouTubePlayer(){
     if(ytPlayer||ytApiLoading)return;
     ytApiLoading=true;
     window.onYouTubeIframeAPIReady=function(){
-      ytPlayer=new YT.Player("ytPlayer",{height:"169",width:"300",videoId:"725WlG1idPc",playerVars:{playsinline:1,controls:1,rel:0, modestbranding:1},events:{
+      ytPlayer=new YT.Player("ytPlayer",{height:"169",width:"300",videoId:songs[currentSong].id,playerVars:{playsinline:1,controls:1,rel:0,modestbranding:1},events:{
         onReady:function(){ytReady=true;ytApiLoading=false;if(musicWanted)ytPlayer.playVideo();},
         onStateChange:function(event){if(event.data===YT.PlayerState.PLAYING)setMusicButton(true);else if(event.data===YT.PlayerState.PAUSED||event.data===YT.PlayerState.ENDED)setMusicButton(false);}
       }});
@@ -49,6 +67,9 @@
     if(!ytReady){setMusicButton(musicWanted);return;}
     if(musicWanted){ytPlayer.playVideo();setMusicButton(true);}else{ytPlayer.pauseVideo();setMusicButton(false);}
   }
+  document.getElementById("prevSong").addEventListener("click",()=>updateSong(currentSong-1));
+  document.getElementById("nextSong").addEventListener("click",()=>updateSong(currentSong+1));
+  document.querySelectorAll("#songDots button").forEach(b=>b.addEventListener("click",()=>updateSong(Number(b.dataset.song))));
   const toast=document.getElementById("toast");function showToast(msg){toast.textContent=msg;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2300);}
   function openModal(id){const m=document.getElementById(id);m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}function closeModal(id){const m=document.getElementById(id);m.classList.remove("open");m.setAttribute("aria-hidden","true");document.body.style.overflow="";}
   document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
