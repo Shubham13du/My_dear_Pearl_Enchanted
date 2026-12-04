@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090611">
+  <meta name="description" content="A bouquet of orchids, roses and lilies, formed from tiny lights.">
+  <title>Love You Jyoti ✦</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=petal-particles-2">
+</head>
+<body>
+  <main class="scene">
+    <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+    <div class="intro"><p class="eyebrow">A LITTLE UNIVERSE, MADE OF LIGHT</p><h1>Love You <span>Jyoti</span></h1><p class="subtitle">Some feelings are too beautiful for words.</p></div>
+    <canvas id="art" aria-label="A glowing bouquet of orchids, roses and lilies forming from particles"></canvas>
+    <div class="bottom-note"><span class="sparkle">✦</span> made of a thousand little lights <span class="sparkle">✦</span></div>
+    <div class="controls"><button id="musicToggle" type="button" aria-pressed="false"><span>♫</span><span class="music-label">Play soft music</span></button><button id="replay" type="button" aria-label="Replay the particle animation"><span>↻</span> Replay the magic</button></div>
+    <button class="explore-hint" id="exploreHint" type="button">Explore the little universe <span>↓</span></button>
+  </main>
+  <section class="love-note" aria-label="A message for Jyoti"><div class="note-rule"><span>✦</span></div><p>I will choose your eyes over stars, your lips over any flower, your presence over any perfume, your hands over everything.</p><p class="note-signoff">I love you so much meri pyaari Jyoti <span>💗✨👀🫶🏻</span></p><div class="note-rule"><span>✦</span></div></section>
+  <section class="extras" id="extras">
+    <p class="eyebrow">A FEW MORE LITTLE MAGIC TRICKS</p><h2>Beyond the bouquet</h2><p class="extras-sub">Little moments, floating lights and a letter waiting to be opened.</p>
+    <div class="feature-grid">
+      <button class="feature-card" id="openLetter"><span class="feature-icon">✉</span><strong>A little letter</strong><small>There are words tucked inside.</small></button>
+      <button class="feature-card" id="openMemories"><span class="feature-icon">✧</span><strong>Memory constellation</strong><small>Make a tiny sky of moments.</small></button>
+      <button class="feature-card" id="heartBurst"><span class="feature-icon">♡</span><strong>Send a little heart</strong><small>Tap and watch it bloom.</small></button>
+    </div>
+    <div class="gallery-wrap"><div class="gallery-heading"><h3>Our little gallery</h3><span>YOUR MOMENTS, YOUR PHOTOS</span></div><div class="gallery" id="gallery"><label class="photo-slot"><input type="file" accept="image/*" multiple hidden id="photoPicker"><span>＋</span><strong>Add your photos</strong><small>They stay in this browser session.</small></label></div></div>
+    <p class="final-universe">“In every universe, I would still find you.”</p>
+  </section>
+  <div class="modal" id="letterModal" aria-hidden="true"><div class="modal-backdrop" data-close="letterModal"></div><div class="modal-panel letter-panel" role="dialog" aria-modal="true" aria-labelledby="letterTitle"><button class="modal-close" data-close="letterModal" aria-label="Close">×</button><div class="envelope" id="envelope"><div class="envelope-flap"></div><div class="envelope-seal">✦</div><div class="letter-paper"><p class="eyebrow">A NOTE FOR YOU</p><h3 id="letterTitle">Dear Jyoti,</h3><p>Somewhere between ordinary days and little unexpected moments, you became a beautiful part of my world. I hope this tiny corner of the internet reminds you that you are appreciated, celebrated, and thought of with so much warmth.</p><p>May your days be soft, your dreams stay bright, and may you always find a little magic in the simplest things.</p><p class="letter-sign">Always cheering for you ✦</p></div></div><button class="open-envelope" id="openEnvelope">Open the letter</button></div></div>
+  <div class="modal" id="memoryModal" aria-hidden="true"><div class="modal-backdrop" data-close="memoryModal"></div><div class="modal-panel memory-panel" role="dialog" aria-modal="true" aria-labelledby="memoryTitle"><button class="modal-close" data-close="memoryModal" aria-label="Close">×</button><p class="eyebrow">A SKY FULL OF LITTLE MOMENTS</p><h3 id="memoryTitle">Our constellation</h3><p class="memory-instruction">Tap anywhere in the sky to add a star. Give each one a tiny memory.</p><div class="star-sky" id="starSky"><span class="sky-star s1">✦</span><span class="sky-star s2">✧</span><span class="sky-star s3">✦</span><span class="sky-star s4">✧</span><span class="sky-star s5">✦</span></div><p class="star-count" id="starCount">5 little stars</p></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=enchanted-1"></script>
+</body></html>
