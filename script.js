@@ -30,7 +30,25 @@
   function resize(){dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);restart();}
   function burstAt(x,y,heart=false){const count=heart?110:44;for(let i=0;i<count;i++){let vx,vy;if(heart){const t=i/count*TAU;vx=16*Math.pow(Math.sin(t),3);vy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));vx*=.12;vy*=.12;}else{const a=Math.random()*TAU,s=rand(.4,2.8);vx=Math.cos(a)*s;vy=Math.sin(a)*s;}bursts.push({x,y,vx,vy,r:rand(1,2.8),life:rand(550,950),color:heart?"#ff9fbe":(Math.random()>.5?"#ffe5a6":"#f6a6ce")});}}
   canvas.addEventListener("pointerdown",e=>{const r=canvas.getBoundingClientRect();burstAt(e.clientX-r.left,e.clientY-r.top,false);});
-  function toggleMusic(){if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){musicToggle.querySelector(".music-label").textContent="Music unavailable";return;}const ac=new AC(),master=ac.createGain(),filter=ac.createBiquadFilter();filter.type="lowpass";filter.frequency.value=1100;master.gain.value=0;filter.connect(master);master.connect(ac.destination);const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];notes.forEach((freq,i)=>{const osc=ac.createOscillator(),gain=ac.createGain();osc.type=i%2?"sine":"triangle";osc.frequency.value=freq;gain.gain.value=i%4===0?.018:.009;osc.connect(gain);gain.connect(filter);osc.start();});const lfo=ac.createOscillator(),depth=ac.createGain();lfo.frequency.value=.09;depth.gain.value=90;lfo.connect(depth);depth.connect(filter.frequency);lfo.start();audio={ac,master};}if(!musicOn){audio.ac.resume();audio.master.gain.cancelScheduledValues(audio.ac.currentTime);audio.master.gain.setTargetAtTime(.8,audio.ac.currentTime,.8);musicOn=true;musicToggle.setAttribute("aria-pressed","true");musicToggle.querySelector(".music-label").textContent="Pause soft music";}else{audio.master.gain.cancelScheduledValues(audio.ac.currentTime);audio.master.gain.setTargetAtTime(0,audio.ac.currentTime,.25);musicOn=false;musicToggle.setAttribute("aria-pressed","false");musicToggle.querySelector(".music-label").textContent="Play soft music";}}
+  let ytPlayer=null,ytReady=false,musicWanted=false,ytApiLoading=false;
+  function setMusicButton(playing){musicOn=playing;musicToggle.setAttribute("aria-pressed",String(playing));musicToggle.querySelector(".music-label").textContent=playing?"Pause Love Me Like You Do":"Play Love Me Like You Do";}
+  function loadYouTubePlayer(){
+    if(ytPlayer||ytApiLoading)return;
+    ytApiLoading=true;
+    window.onYouTubeIframeAPIReady=function(){
+      ytPlayer=new YT.Player("ytPlayer",{height:"169",width:"300",videoId:"725WlG1idPc",playerVars:{playsinline:1,controls:1,rel:0, modestbranding:1},events:{
+        onReady:function(){ytReady=true;ytApiLoading=false;if(musicWanted)ytPlayer.playVideo();},
+        onStateChange:function(event){if(event.data===YT.PlayerState.PLAYING)setMusicButton(true);else if(event.data===YT.PlayerState.PAUSED||event.data===YT.PlayerState.ENDED)setMusicButton(false);}
+      }});
+    };
+    if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);}
+  }
+  function toggleMusic(){
+    musicWanted=!musicWanted;
+    if(!ytPlayer){if(musicWanted){setMusicButton(true);loadYouTubePlayer();}else setMusicButton(false);return;}
+    if(!ytReady){setMusicButton(musicWanted);return;}
+    if(musicWanted){ytPlayer.playVideo();setMusicButton(true);}else{ytPlayer.pauseVideo();setMusicButton(false);}
+  }
   const toast=document.getElementById("toast");function showToast(msg){toast.textContent=msg;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2300);}
   function openModal(id){const m=document.getElementById(id);m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}function closeModal(id){const m=document.getElementById(id);m.classList.remove("open");m.setAttribute("aria-hidden","true");document.body.style.overflow="";}
   document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
