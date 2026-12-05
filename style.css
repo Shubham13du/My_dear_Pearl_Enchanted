@@ -131,4 +131,25 @@ body[data-theme="vintage"] .scene{background:radial-gradient(ellipse at 50% 62%,
 body[data-theme="vintage"] .ambient-one{background:#b36d82}
 body[data-theme="vintage"] .ambient-two{background:#9a775d}
 body[data-theme="midnight"] .scene{background:radial-gradient(ellipse at 50% 62%,#29142c 0%,#130d20 38%,#090611 76%)}
-\n\n/* 3D botanical layer: transparent WebGL canvas sits above the legacy particle canvas. */\n#botanical3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}\n#art{z-index:0}\n.scene .intro,.scene .bottom-note,.scene .controls,.scene .explore-hint{z-index:3}\n:root{--botanical-glow:#f5a9c6}\n.music-section{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--botanical-glow) 17%,#28162d),#090611 72%)}\n
+
+
+/* 3D botanical layer: transparent WebGL canvas sits above the legacy particle canvas. */
+#botanical3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#art{z-index:0}
+.scene .intro,.scene .bottom-note,.scene .controls,.scene .explore-hint{z-index:3}
+:root{--botanical-glow:#f5a9c6}
+.music-section{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--botanical-glow) 17%,#28162d),#090611 72%)}
+
+/* Interactive two-galaxy universe */
+.memory-panel{width:min(760px,100%);padding:1.35rem 1.2rem 1.5rem}
+.memory-panel h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.3rem;margin:.1rem 0 .3rem}
+.memory-instruction{color:#d5bfd2;font-size:.72rem;margin:.2rem auto .9rem}
+.universe-toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.6rem auto .45rem;color:#f4cfe4;font-size:.62rem;letter-spacing:.16em}
+.universe-toolbar div{display:flex;gap:.45rem}
+.universe-toolbar button{width:34px;height:34px;border:1px solid #e9b5ce66;border-radius:50%;background:#ffffff0b;color:#ffe5ef;font-size:1.25rem;cursor:pointer}
+.universe-toolbar button:disabled{opacity:.3;cursor:default}
+.universe-sky{position:relative;width:100%;height:min(58vh,440px);min-height:280px;overflow:hidden;border:1px solid #d8b2ec35;border-radius:18px;background:#070914;box-shadow:inset 0 0 55px #6d3b8c22,0 15px 45px #0005;cursor:crosshair}
+#universeCanvas{display:block;width:100%;height:100%}
+.universe-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#f1d8e8;font-size:.65rem;letter-spacing:.04em;text-shadow:0 2px 8px #000}
+.star-count{margin:.7rem 0 0;color:#e1c5dc}
+@media(max-width:600px){.memory-panel{padding:1rem .75rem}.universe-sky{height:52vh;min-height:260px}.universe-toolbar{font-size:.55rem}.memory-panel h3{font-size:2rem}}
