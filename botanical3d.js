@@ -36,10 +36,60 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
   const clock = new THREE.Clock();
   const materialCache = new Map();
 
+  // Procedural botanical surface maps: fine branching veins, pigment gradients and tiny
+  // natural speckles. These are generated locally, so no external texture downloads are needed.
+  const textureCache = new Map();
+  function petalTexture(hex) {
+    if (textureCache.has(hex)) return textureCache.get(hex);
+    const size=512, c=document.createElement("canvas"); c.width=size; c.height=size;
+    const ctx=c.getContext("2d");
+    const base=new THREE.Color(hex);
+    const rgb=v=>Math.round(Math.max(0,Math.min(255,v*255)));
+    const top=ctx.createLinearGradient(0,0,0,size);
+    top.addColorStop(0,"#fff8f5"); top.addColorStop(.16,"#ffffff");
+    top.addColorStop(.52,hex); top.addColorStop(1,"#4a2038");
+    ctx.fillStyle=top;ctx.fillRect(0,0,size,size);
+    const glow=ctx.createRadialGradient(size*.5,size*.18,4,size*.5,size*.42,size*.68);
+    glow.addColorStop(0,"rgba(255,255,255,.48)");glow.addColorStop(.55,"rgba(255,255,255,.06)");glow.addColorStop(1,"rgba(40,8,30,.22)");
+    ctx.fillStyle=glow;ctx.fillRect(0,0,size,size);
+    // A central midrib and delicate branching veins follow the petal length.
+    ctx.save();ctx.lineCap="round";
+    for(let layer=0;layer<3;layer++){
+      ctx.strokeStyle=layer===0?"rgba(255,246,239,.32)":layer===1?"rgba(75,24,48,.18)":"rgba(255,255,255,.13)";
+      ctx.lineWidth=layer===0?2.2:layer===1?1.2:.7;
+      ctx.beginPath();ctx.moveTo(size*.5,size*.98);ctx.bezierCurveTo(size*.47,size*.68,size*.53,size*.32,size*.5,size*.04);ctx.stroke();
+      for(let i=0;i<15;i++){
+        const y=size*(.12+i*.052), spread=size*(.045+i*.012);
+        for(const sign of [-1,1]){
+          ctx.beginPath();ctx.moveTo(size*.5,y);
+          ctx.bezierCurveTo(size*.5+sign*spread*.35,y-size*.035,size*.5+sign*spread*.8,y-size*.055,size*.5+sign*spread,y-size*.09);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+    // Fine pigment flecks, kept subtle so the flower remains elegant at normal zoom.
+    let seed=hex.split("").reduce((a,ch)=>a+ch.charCodeAt(0),0);
+    const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+    for(let i=0;i<1250;i++){
+      const x=rand()*size,y=rand()*size,r=.35+rand()*1.15;
+      ctx.fillStyle=rand()>.5?"rgba(255,255,255,.12)":"rgba(55,18,37,.08)";
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+    }
+    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+    tex.wrapS=THREE.ClampToEdgeWrapping;tex.wrapT=THREE.ClampToEdgeWrapping;
+    tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    textureCache.set(hex,tex);return tex;
+  }
+
   function material(hex, roughness=.48) {
     const key = hex + ":" + roughness;
     if (!materialCache.has(key)) materialCache.set(key, new THREE.MeshPhysicalMaterial({
-      color: hex, roughness, metalness: 0, clearcoat: .24, clearcoatRoughness: .42,
+      color: 0xffffff, map: petalTexture(hex), roughness, metalness: 0,
+      clearcoat: .34, clearcoatRoughness: .28, sheen: .42,
+      sheenColor: new THREE.Color(hex).lerp(new THREE.Color("#fff0e9"),.48),
+      sheenRoughness: .62, iridescence: .12, iridescenceIOR: 1.28,
+      transmission: .045, thickness: .22, attenuationColor: new THREE.Color(hex),
       side: THREE.DoubleSide, vertexColors: false
     }));
     return materialCache.get(key);
@@ -52,9 +102,14 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
       const taper=Math.pow(Math.sin(Math.PI*v),.72)*(0.72+0.28*v);
       for(let i=0;i<=cols;i++){
         const u=i/cols*2-1;
-        const x=u*width*.5*taper;
+        // Slightly asymmetric, ruffled margins and a cupped midrib mimic real petals.
+        const edgeWave=1 + .045*Math.sin(v* Math.PI*9 + u*2.4) * Math.abs(u);
+        const x=u*width*.5*taper*edgeWave + .018*Math.sin(v*Math.PI*2)*v*length;
         const y=v*length;
-        const z=(1-u*u)*curl*length + Math.sin(v*Math.PI)*.035*length + v*v*.05*length;
+        const midRib=(1-Math.abs(u))*.055*length;
+        const curlWave=Math.sin(v*Math.PI)*curl*length;
+        const edgeCurl=Math.pow(Math.abs(u),2)*.075*length*Math.sin(v*Math.PI*1.4);
+        const z=midRib + curlWave + edgeCurl + .018*Math.sin(v*Math.PI*7+u*3)*Math.abs(u)*length;
         positions.push(x,y,z); uvs.push(i/cols,v);
       }
     }
@@ -126,9 +181,17 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
       new THREE.MeshStandardMaterial({color:leafColor,roughness:.75}));
     bouquet.add(stem);
     for(let i=0;i<2;i++){
-      const t=.35+i*.22, point=curve.getPoint(t), leaf=new THREE.Mesh(makePetalGeometry(.95,.34,.08),
-        new THREE.MeshStandardMaterial({color:leafColor,roughness:.68,side:THREE.DoubleSide}));
-      leaf.position.copy(point);leaf.rotation.set(.1,0,(i?1:-1)*(.65+seed*.08));leaf.scale.set(.8,1,.7);bouquet.add(leaf);
+      const t=.32+i*.25, point=curve.getPoint(t), leafMat=new THREE.MeshPhysicalMaterial({
+        color:leafColor,roughness:.72,sheen:.22,side:THREE.DoubleSide
+      }), leaf=new THREE.Mesh(makePetalGeometry(1.12,.39,.11),leafMat);
+      leaf.position.copy(point);leaf.rotation.set(.12,(i?-.12:.12),(i?1:-1)*(.7+seed*.08));leaf.scale.set(.82,1,.72);bouquet.add(leaf);
+      // A fine raised midrib gives the leaf a more natural, dimensional finish.
+      const veinCurve=new THREE.CatmullRomCurve3([
+        point.clone(),point.clone().add(new THREE.Vector3((i?1:-1)*.025,.28,.025)),
+        point.clone().add(new THREE.Vector3((i?1:-1)*.04,.58,.018))
+      ]);
+      bouquet.add(new THREE.Mesh(new THREE.TubeGeometry(veinCurve,10,.008,4,false),
+        new THREE.MeshStandardMaterial({color:new THREE.Color(leafColor).lerp(new THREE.Color("#c5d2a0"),.35),roughness:.8})));
     }
   }
 
