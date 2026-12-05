@@ -21,13 +21,37 @@
   ];const greens=["#76b88b","#9acb9a","#4f956d","#b1ce91"];blooms.forEach((b,i)=>line(b.x,b.y+b.r*.48,cx+(i-2)*width*.075,base+r*1.55,85,greens[i%4],1.6,2));for(let i=0;i<11;i++){const side=i%2?1:-1,t=.2+Math.floor(i/2)*.075,x=cx+side*width*(.1+t*.36),y=base-r*1.25+t*r*2.25,a=side*.55,len=r*rand(.4,.68);for(let j=0;j<42;j++){const q=Math.random(),v=rand(-1,1)*Math.sin(Math.PI*q)*len*.2;add(x+Math.cos(a)*len*q-Math.sin(a)*v,y-Math.sin(a)*len*q+Math.cos(a)*v,greens[i%4],rand(1,1.8));}}blooms.forEach(b=>b.t==="rose"?rose(b.x,b.y,b.r,b.p):b.t==="orchid"?orchid(b.x,b.y,b.r,b.p):lily(b.x,b.y,b.r,b.p));const ky=base+r*.48;dotCenter(cx,ky,r*.22,["#f3a5c0","#e9a0bb","#ffd2df"],130);line(cx-r*.12,ky,cx-width*.25,base+r*1.4,115,"#d982a6",1.6,2);line(cx+r*.12,ky,cx+width*.26,base+r*1.35,115,"#e6a0bb",1.6,2);if(particles.length>3500){const step=particles.length/3500;particles=Array.from({length:3500},(_,i)=>particles[Math.floor(i*step)]);}}
   function seedAtmosphere(){fireflies=Array.from({length:reduced?0:24},()=>({x:rand(0,w),y:rand(0,h),r:rand(1,2.4),speed:rand(.12,.42),phase:rand(0,TAU),drift:rand(-.25,.25)}));falling=Array.from({length:reduced?0:13},()=>({x:rand(0,w),y:rand(-h,h),r:rand(3,6),speed:rand(.25,.7),sway:rand(.5,1.6),phase:rand(0,TAU),rot:rand(0,TAU)}));}
   function restart(){cancelAnimationFrame(raf);buildBouquet();seedAtmosphere();start=last=performance.now();raf=requestAnimationFrame(draw);}
-  function draw(now){const dt=Math.min(40,now-last);last=now;ctx.clearRect(0,0,w,h);const elapsed=(now-start)/1000,groups=new Map();for(const p of particles){const q=reduced?1:Math.max(0,Math.min(1,(elapsed-p.delay)/4.6)),t=ease(q),swirl=(1-t)*1.25,a=p.phase+swirl*TAU,rad=(1-t)*Math.min(w,h)*.34,tx=p.tx+Math.cos(a)*rad,ty=p.ty+Math.sin(a)*rad,follow=1-Math.pow(.001,dt/1000);p.x+=(tx-p.x)*follow;p.y+=(ty-p.y)*follow;let g=groups.get(p.color);if(!g){g=[];groups.set(p.color,g);}g.push(p.x,p.y,p.size*(.8+.2*Math.sin(now*.002+p.phase)));}ctx.globalAlpha=1;for(const [color,points] of groups){ctx.fillStyle=color;ctx.beginPath();for(let i=0;i<points.length;i+=3){ctx.moveTo(points[i]+points[i+2],points[i+1]);ctx.arc(points[i],points[i+1],points[i+2],0,TAU);}ctx.fill();}
-    // Floating fireflies: soft, tiny glows, batched separately from the bouquet.
+  function draw(now){
+    const dt=Math.min(40,now-last);last=now;ctx.clearRect(0,0,w,h);
+    const elapsed=(now-start)/1000,cycle=elapsed%10.8,groups=new Map();
+    let bouquetAlpha=1;
+    if(cycle<4.2) bouquetAlpha=.3+.7*ease(cycle/4.2);
+    else if(cycle<7.35) bouquetAlpha=1;
+    else bouquetAlpha=1-.68*ease((cycle-7.35)/3.45);
+    for(const p of particles){
+      if(p.sx===undefined){p.sx=p.x;p.sy=p.y;p.dx=rand(-w*.08,w*1.08);p.dy=rand(-h*.08,h*1.08);}
+      const local=(elapsed+p.delay*.7)%10.8;
+      let tx,ty;
+      if(local<4.2){
+        const t=ease(local/4.2);tx=p.sx+(p.tx-p.sx)*t;ty=p.sy+(p.ty-p.sy)*t;
+      }else if(local<7.35){
+        const breathe=Math.sin(now*.0017+p.phase)*.85;tx=p.tx+Math.cos(p.phase)*breathe;ty=p.ty+Math.sin(p.phase)*breathe;
+      }else{
+        const t=ease((local-7.35)/3.45),swirl=p.phase+(local-7.35)*.8;
+        const dx=p.dx+Math.cos(swirl)*Math.min(w,h)*.035,dy=p.dy+Math.sin(swirl)*Math.min(w,h)*.035;
+        tx=p.tx+(dx-p.tx)*t;ty=p.ty+(dy-p.ty)*t;
+      }
+      const follow=1-Math.pow(.001,dt/1000);p.x+=(tx-p.x)*follow;p.y+=(ty-p.y)*follow;
+      let g=groups.get(p.color);if(!g){g=[];groups.set(p.color,g);}g.push(p.x,p.y,p.size*(.8+.2*Math.sin(now*.002+p.phase)));
+    }
+    ctx.globalAlpha=bouquetAlpha;
+    for(const [color,points] of groups){ctx.fillStyle=color;ctx.beginPath();for(let i=0;i<points.length;i+=3){ctx.moveTo(points[i]+points[i+2],points[i+1]);ctx.arc(points[i],points[i+1],points[i+2],0,TAU);}ctx.fill();}
+    ctx.globalAlpha=1;
     for(const f of fireflies){f.y-=f.speed*dt*.045;f.x+=Math.sin(now*.0007+f.phase)*f.drift;if(f.y<-8){f.y=h+8;f.x=rand(0,w);}const pulse=.35+.65*(.5+.5*Math.sin(now*.002+f.phase));ctx.globalAlpha=pulse*.75;ctx.fillStyle="#ffe6a8";ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,TAU);ctx.fill();ctx.globalAlpha=pulse*.16;ctx.beginPath();ctx.arc(f.x,f.y,f.r*4.2,0,TAU);ctx.fill();}
-    // Slow falling petals.
     for(const p of falling){p.y+=p.speed*dt*.055;p.x+=Math.sin(now*.001+p.phase)*p.sway*.15;p.rot+=.001*dt;if(p.y>h+15){p.y=-15;p.x=rand(0,w);}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=.38;ctx.fillStyle="#e98bab";ctx.beginPath();ctx.ellipse(0,0,p.r*.55,p.r,0,0,TAU);ctx.fill();ctx.restore();}
-    // Short-lived heart / firefly bursts.
-    bursts=bursts.filter(b=>b.life>0);for(const b of bursts){b.x+=b.vx*dt*.06;b.y+=b.vy*dt*.06;b.life-=dt;ctx.globalAlpha=Math.max(0,b.life/900);ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();}ctx.globalAlpha=1;raf=requestAnimationFrame(draw);}
+    bursts=bursts.filter(b=>b.life>0);for(const b of bursts){b.x+=b.vx*dt*.06;b.y+=b.vy*dt*.06;b.life-=dt;ctx.globalAlpha=Math.max(0,b.life/900);ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();}
+    ctx.globalAlpha=1;raf=requestAnimationFrame(draw);
+  }
   function resize(){dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);restart();}
   function burstAt(x,y,heart=false){const count=heart?110:44;for(let i=0;i<count;i++){let vx,vy;if(heart){const t=i/count*TAU;vx=16*Math.pow(Math.sin(t),3);vy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));vx*=.12;vy*=.12;}else{const a=Math.random()*TAU,s=rand(.4,2.8);vx=Math.cos(a)*s;vy=Math.sin(a)*s;}bursts.push({x,y,vx,vy,r:rand(1,2.8),life:rand(550,950),color:heart?"#ff9fbe":(Math.random()>.5?"#ffe5a6":"#f6a6ce")});}}
   canvas.addEventListener("pointerdown",e=>{const r=canvas.getBoundingClientRect();burstAt(e.clientX-r.left,e.clientY-r.top,false);});
