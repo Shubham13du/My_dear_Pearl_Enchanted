@@ -153,3 +153,16 @@ body[data-theme="midnight"] .scene{background:radial-gradient(ellipse at 50% 62%
 .universe-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#f1d8e8;font-size:.65rem;letter-spacing:.04em;text-shadow:0 2px 8px #000}
 .star-count{margin:.7rem 0 0;color:#e1c5dc}
 @media(max-width:600px){.memory-panel{padding:1rem .75rem}.universe-sky{height:52vh;min-height:260px}.universe-toolbar{font-size:.55rem}.memory-panel h3{font-size:2rem}}
+
+/* Song selector moved into the hero so flower formation stays visible while changing tracks. */
+.hero-song-dock{position:absolute;z-index:5;top:clamp(9.4rem,21vh,12rem);left:50%;transform:translateX(-50%);width:min(330px,calc(100% - 2rem));padding:.55rem .85rem .6rem;text-align:center;border:1px solid #e9b5ce35;border-radius:18px;background:rgba(13,8,21,.46);backdrop-filter:blur(10px);box-shadow:0 8px 28px #0003;pointer-events:auto}
+.hero-song-dock .dock-kicker{display:block;color:#e6b5ce;font:500 .48rem Manrope,sans-serif;letter-spacing:.2em;margin-bottom:.12rem}
+.hero-song-dock strong{display:block;color:#ffe3ee;font:500 1.12rem "Cormorant Garamond",Georgia,serif;line-height:1.05}
+.hero-song-dock #songArtist{display:block;color:#cbb5c5;font:400 .54rem Manrope,sans-serif;margin-top:.1rem}
+.hero-song-dock .song-switcher{margin:.22rem auto .12rem;gap:.85rem}
+.hero-song-dock .song-switcher>button{width:25px;height:25px;font-size:1.1rem}
+.hero-song-dock .song-dots{gap:.48rem}
+.hero-song-dock .song-dots button{width:6px;height:6px}
+.hero-song-dock .theme-caption{display:block;color:#e5c6d5;font:400 .52rem Manrope,sans-serif;margin:0}
+@media(max-width:600px){.hero-song-dock{top:clamp(9.1rem,20vh,10.8rem);width:min(300px,calc(100% - 2rem));padding:.45rem .65rem .5rem}.hero-song-dock strong{font-size:1rem}.hero-song-dock #songArtist{font-size:.5rem}.hero-song-dock .theme-caption{font-size:.48rem}.bottom-note{bottom:4.2rem}}
+@media(max-height:650px){.hero-song-dock{top:8.2rem}.intro{padding-top:1rem}}
